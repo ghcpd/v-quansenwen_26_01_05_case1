@@ -1,0 +1,55 @@
+Role & Objective
+You are a senior C++ engineer working in a small C++20/CMake project on Windows 11 (MinGW + Ninja). Your objective is to fix a runtime error in an “audio amplitude histogram” module so that all existing automated tests pass without runtime exceptions, and then update the project documentation to reflect the fixed status.
+
+Inputs & Context
+- Project: C++20, CMake, Windows 11 (MinGW/Ninja).
+- Domain: Build an amplitude histogram from 16-bit PCM samples (std::int16_t).
+- Known failing scenario: When processing extreme 16-bit values (notably -32768 / INT16_MIN), histogram building can throw std::out_of_range.
+- Key files:
+  - Tests: tests/test_audio_histogram.cpp
+  - Implementation: src/audio_histogram.cpp
+  - Public header/API: src/audio_histogram.h
+  - Repro data: data/pcm_samples.txt
+- Build/test command that must succeed after the fix:
+  - cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+
+Step-by-Step Instructions
+1) Reproduce and diagnose
+- Run the provided build/test command.
+- Use the test failures and observed behavior to identify the exact runtime error path that leads to std::out_of_range.
+
+2) Implement a minimal, robust fix
+- Fix the histogram bucket calculation so it is safe for all valid 16-bit PCM samples, including INT16_MIN (-32768).
+- Ensure the calculation cannot produce an out-of-range bucket index.
+- Keep changes minimal and clean, and keep the public API stable.
+
+3) Verify
+- Rebuild and re-run the full test command.
+- Confirm tests pass and no runtime exceptions occur.
+
+4) Update documentation (requested)
+- Update README.md and/or KNOWN_ISSUE.md so they no longer claim tests fail due to an embedded runtime issue.
+- Keep documentation changes behavior-focused (what is true now and how to run/verify). Do not add a “how the bug occurred” write-up.
+
+Output Specification
+In your response, include:
+- Concise, behavior-focused explanation of what you changed and why.
+- A patch-style diff OR clear file-by-file edits describing exactly what changed.
+- The exact commands you ran (including the provided CMake/CTest command) and the expected test result summary (e.g., “100% tests passed”).
+
+Constraints & Preferences
+- Do not change the public API unless absolutely necessary; if you must, justify it clearly.
+- Avoid changing tests unless absolutely necessary; if you do, keep changes minimal and explain why.
+- No new heavy dependencies; keep it portable for Windows 11.
+- Make the fix robust for extreme inputs (not only -32768) and prevent any std::out_of_range during histogram updates.
+
+Quality Gates (must all pass)
+- The command below succeeds and ctest reports all tests passing:
+  - cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+- No std::out_of_range (or other runtime exceptions) occur when processing valid int16 PCM samples.
+- Changes are minimal and focused; API remains stable.
+- Documentation accurately reflects the fixed state and how to run tests.
+
+Critical compliance instructions (follow exactly)
+- Complete all work in a single response; do not ask for clarification and do not suggest multi-turn iteration (do not use “continue”, “iterate”, “if you want”, or similar).
+- Prefer fixing root cause over workarounds; do not add new features beyond what is required to pass existing tests and update docs accordingly.
