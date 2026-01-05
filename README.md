@@ -2,8 +2,7 @@
 
 A small, near-real-world C++ module that builds an amplitude histogram from 16-bit PCM audio samples.
 
-This repo intentionally contains a **reproducible runtime issue**:
-certain extreme input values can cause a **runtime `std::out_of_range` exception** while building the histogram.
+This repo previously contained a **reproducible runtime issue** where certain extreme input values caused a **runtime `std::out_of_range` exception** while building the histogram. The issue has been fixed.
 
 ## Project structure
 
@@ -32,12 +31,11 @@ From the repo root:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
 ```
 
-Expected: tests currently **fail** due to the intentionally embedded issue.
+Expected: tests now **pass** (100% tests passed).
 
-## What this demonstrates
+## Fix Summary
 
-- A realistic data-processing module (audio amplitude histogram)
-- A simple but non-trivial runtime failure scenario
-- Clear failing tests that reproduce the issue
+- **Behavior**: Histogram building now handles all valid 16-bit PCM samples without throwing exceptions.
+- **Changes**: Updated absolute value calculation to use `int` type and clamped bucket indices to prevent out-of-bounds access.
 
-See `KNOWN_ISSUE.md` for details.
+See `KNOWN_ISSUE.md` for historical details.
