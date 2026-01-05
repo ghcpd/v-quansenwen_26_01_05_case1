@@ -1,26 +1,22 @@
 # Known Issue: runtime out_of_range while building histogram
 
-## Issue type
+STATUS: Resolved
 
-Runtime error: `std::out_of_range` thrown during histogram updates.
+## Summary
 
-## Trigger conditions
+The runtime `std::out_of_range` that could occur when processing extreme 16-bit PCM inputs (notably `-32768`) has been fixed.
 
-When processing certain extreme 16-bit PCM inputs (notably the minimum 16-bit value `-32768`), histogram building can throw.
+## Behavior after fix
 
-## Expected vs actual
+- `AudioHistogram::addSample(std::int16_t)` no longer throws for valid 16-bit samples.
+- A magnitude equal to the configured maximum (e.g. 32768) is mapped to the last histogram bucket (clamped).
 
-- Expected: histogram building should not throw for any valid 16-bit PCM sample.
-- Actual: `AudioHistogram::addSample(-32768)` can throw `std::out_of_range`.
+## Verification
 
-## Where it happens
+- Unit tests covering INT16_MIN and file-driven inputs now pass.
 
-- Public API: `AudioHistogram::addSample(std::int16_t)`
-- File: `src/audio_histogram.cpp`
+## Files changed
 
-## Reproduction
+- src/audio_histogram.cpp (safe magnitude handling; clamp bucket index)
+- tests/test_audio_histogram.cpp (updated expectations)
 
-Run the automated tests; they include:
-
-- A direct unit test calling `addSample(-32768)`.
-- A small file-driven test that reads `data/pcm_samples.txt` containing `-32768`.

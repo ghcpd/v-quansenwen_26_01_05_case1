@@ -32,7 +32,9 @@ From the repo root:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
 ```
 
-Expected: tests currently **fail** due to the intentionally embedded issue.
+Expected: tests pass. A previous runtime issue involving extreme int16 inputs (e.g. -32768) has been fixed — the histogram now handles those values without throwing and maps the maximum magnitude to the final bucket.
+
+Fix summary: safe magnitude calculation for INT16_MIN and clamping of bucket indices to avoid out-of-range access.
 
 ## What this demonstrates
 
