@@ -1,0 +1,43 @@
+## Role & Objective
+You are a senior C++ engineer working in a C++20/CMake project on Windows 11 (MinGW/Ninja). Fix an intentionally embedded runtime issue in an “audio amplitude histogram” built from 16-bit PCM samples so that all existing tests pass without runtime exceptions, using minimal and clean changes. After fixing, update the project documentation to reflect the fixed status and how to run/verify.
+
+## Inputs & Context
+- Workspace: <WORKSPACE_ROOT>
+- Failing tests: tests/test_audio_histogram.cpp
+- Implementation: src/audio_histogram.cpp
+- Public header/API: src/audio_histogram.h
+- Repro data file: data/pcm_samples.txt
+- Build/test command that must succeed after the fix:
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+- Known problematic input includes the extreme 16-bit value -32768.
+
+## Step-by-Step Instructions
+1. Reproduce the failure by running the provided build/test command from the repository root.
+2. Diagnose the root cause from test behavior and the implementation; do not assume the cause upfront.
+3. Implement a minimal fix in the production code so histogram building never throws for any valid 16-bit PCM sample, including extreme values (e.g., -32768).
+4. Keep the public API stable (avoid changing function signatures/types) unless strictly necessary; if you must change it, justify the change clearly.
+5. Avoid changing tests unless absolutely necessary; if you do, keep changes minimal and explain why.
+6. Rebuild and rerun the tests until the test suite passes.
+7. Update documentation (README.md and/or KNOWN_ISSUE.md) to improve clarity for running/debugging and to reflect that the runtime issue is fixed and how to verify it. Do not add a “how the bug occurred” narrative; stick to behavioral summary and verification steps.
+
+## Output Specification
+In a single final response, include:
+1. A concise explanation of what you changed and why (behavior-focused).
+2. A patch-style diff or clear file-by-file edits (include file paths).
+3. The exact command(s) you ran.
+4. The expected test result summary (e.g., “100% tests passed”).
+
+## Constraints & Preferences
+- No new heavy dependencies; keep the project portable for Windows 11.
+- Make minimal, clean changes; do not refactor unrelated code.
+- Do not modify files unrelated to the fix and the requested documentation update.
+
+## Quality Gates
+- The provided build/test command completes successfully.
+- ctest reports all tests passing (e.g., “100% tests passed”).
+- No runtime exceptions occur when processing extreme 16-bit inputs (including -32768).
+
+## Critical Compliance Instructions (must follow)
+- Do not ask clarifying questions; proceed deterministically.
+- Do not rely on any prior assistant outputs; use only repository state and test results.
+- Do not suggest multi-turn interaction (no “continue”, “iterate”, “if needed”, etc.).

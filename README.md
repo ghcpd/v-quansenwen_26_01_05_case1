@@ -32,7 +32,7 @@ From the repo root:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
 ```
 
-Expected: tests currently **fail** due to the intentionally embedded issue.
+Expected: tests pass after the fix. Run the command below to verify locally.
 
 ## What this demonstrates
 

@@ -23,12 +23,18 @@ void AudioHistogram::addSamples(const std::vector<std::int16_t>& samples) {
 }
 
 std::size_t AudioHistogram::bucketFor(std::int16_t sample) const {
-    const std::int16_t magnitudeShort = static_cast<std::int16_t>(std::abs(sample));
+    // Use a larger signed type to hold the absolute value safely (INT16_MIN abs is 32768)
+    const int magnitude = std::abs(static_cast<int>(sample));
 
     const std::size_t bucketWidth = std::max<std::size_t>(
         1, static_cast<std::size_t>(m_maxMagnitude / m_counts.size()));
 
-    const std::size_t bucket = static_cast<std::size_t>(magnitudeShort) / bucketWidth;
+    std::size_t bucket = static_cast<std::size_t>(magnitude) / bucketWidth;
+
+    // Clamp to the last bucket to handle the maximum magnitude mapping to the final bucket.
+    if (bucket >= m_counts.size()) {
+        bucket = m_counts.size() - 1;
+    }
 
     return bucket;
 }
