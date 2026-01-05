@@ -24,3 +24,17 @@ Run the automated tests; they include:
 
 - A direct unit test calling `addSample(-32768)`.
 - A small file-driven test that reads `data/pcm_samples.txt` containing `-32768`.
+
+---
+
+## Status (resolved)
+
+- Resolution: fixed in the library implementation so valid int16 samples (including `INT16_MIN`) are handled without throwing.
+- Post-fix behavior: samples with magnitude equal to the configured maximum are placed in the final histogram bucket; no runtime exceptions are produced for any int16 input.
+- How to verify: run the project's tests from the repository root:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+```
+
+The test-suite verifies the fix (expected: 100% tests passed).

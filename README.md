@@ -32,7 +32,12 @@ From the repo root:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
 ```
 
-Expected: tests currently **fail** due to the intentionally embedded issue.
+Expected: with the latest fixes applied the full test-suite passes (no runtime exceptions). Use the same command above to verify on your machine.
+
+## Fix summary
+
+- Behavior: the histogram now accepts the full int16 range (including -32768) without throwing and maps magnitudes equal to the configured maximum to the final bucket.
+- Verification: the repository's unit tests exercise the extreme-value cases and should report 100% pass on a clean build.
 
 ## What this demonstrates
 

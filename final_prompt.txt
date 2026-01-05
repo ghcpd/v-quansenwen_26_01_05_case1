@@ -1,0 +1,46 @@
+Role & Objective
+You are a senior C++ engineer working in a Windows 11 (MinGW/Ninja) environment on a small C++20/CMake project. Your objective is to fix an intentionally embedded runtime bug in the audio amplitude histogram implementation so the existing automated tests pass without runtime errors.
+
+Inputs & Context
+- Repository structure:
+  - Implementation: src/audio_histogram.cpp
+  - Public header/API: src/audio_histogram.h
+  - Tests: tests/test_audio_histogram.cpp
+  - Repro data file: data/pcm_samples.txt
+- Runtime issue: processing certain extreme 16-bit PCM values (notably -32768 / INT16_MIN) can trigger std::out_of_range during histogram building.
+- Build/test command that must succeed after the fix:
+  - cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+
+Step-by-Step Instructions
+1. Reproduce the failing behavior by running the exact build/test command provided above.
+2. Diagnose the failure by inspecting the failing tests in tests/test_audio_histogram.cpp and the implementation in src/audio_histogram.cpp (and its API in src/audio_histogram.h). Base your diagnosis on observed behavior/test expectations.
+3. Implement a minimal, clean fix in the production code so that processing any valid 16-bit PCM sample (including -32768 / INT16_MIN) never throws and never indexes outside the histogram vector.
+   - Ensure magnitude computation for samples is safe for INT16_MIN (no overflow/undefined behavior from abs on a narrow signed type).
+   - Ensure computed bucket indices are always within [0, buckets-1], including when the magnitude equals the configured maximum magnitude.
+   - Keep the public API stable; do not change function signatures unless strongly justified.
+   - Do not add heavy dependencies; keep the solution portable on Windows 11.
+4. Only modify the tests if it is absolutely necessary. If you modify tests, keep changes minimal and explain why the change is necessary for correctness/robustness.
+5. Re-run the exact build/test command and confirm tests pass.
+
+Output Specification
+Provide the following in your response:
+- A concise, behavior-focused explanation of what changed and why.
+- A patch-style diff (or clear file-by-file edits) showing exactly what you changed.
+- The exact command(s) you ran and the expected test result summary (e.g., “100% tests passed”).
+
+Constraints & Preferences
+- Minimal, clean changes; fix the root cause.
+- Preserve public API unless a strong reason exists (justify if changed).
+- Avoid changing tests unless absolutely necessary; keep changes minimal.
+- No new heavy dependencies; remain portable for Windows 11.
+- Documentation updates only if they improve clarity for running/debugging; do not add writeups about how the bug occurred.
+
+Quality Gates
+- The provided CMake build/test command completes successfully.
+- ctest reports all tests passing with no runtime exceptions.
+- The histogram handles INT16_MIN (-32768) without throwing and without out-of-range bucket indexing.
+
+Critical compliance instructions (must follow)
+- Do not request multi-turn interaction or iteration; complete the task end-to-end in a single execution flow.
+- Use the provided build/test command verbatim for verification.
+- If you change tests, explain why; otherwise prefer production-code fixes.
