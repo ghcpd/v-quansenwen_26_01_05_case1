@@ -1,0 +1,54 @@
+Role & Objective
+You are a senior C++20 engineer working in a Windows 11 (MinGW/Ninja) CMake project. Fix the embedded runtime bug in the “audio amplitude histogram” implementation so that processing extreme 16-bit PCM values (especially -32768 / INT16_MIN) never throws, and all existing automated tests pass. Apply minimal, clean changes and keep the public API stable.
+
+Inputs & Context
+- Workspace contains a small C++20/CMake project that builds an amplitude histogram from 16-bit signed PCM samples.
+- Key files:
+  - Implementation: src/audio_histogram.cpp
+  - Public header: src/audio_histogram.h
+  - Tests: tests/test_audio_histogram.cpp
+  - Test data: data/pcm_samples.txt
+  - Test build config: tests/CMakeLists.txt
+- Known failure mode: when processing certain extreme 16-bit values (notably -32768), histogram building can throw std::out_of_range.
+- The required build/test command that must succeed after the fix:
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+
+Step-by-Step Instructions
+1) Diagnose the failure by running the required build/test command and observing the failing test output.
+2) Fix the histogram computation to robustly handle INT16_MIN and prevent out-of-range bucket access:
+   - In bucket computation, avoid overflow/UB from taking abs() of an int16_t directly.
+   - Compute absolute magnitude in a wider signed type (e.g., int) before converting to size_t.
+   - Ensure the computed bucket index is always within [0, buckets-1]. Clamp to the last bucket if the magnitude maps beyond the final bucket.
+   - Keep the AudioHistogram public API unchanged.
+3) Ensure file-driven tests can reliably find data/pcm_samples.txt when executed via CTest:
+   - Prefer setting the CTest WORKING_DIRECTORY for the unit test to the repository root in tests/CMakeLists.txt.
+   - Avoid changing the test logic unless strictly necessary to make the test environment stable.
+4) Update documentation to reflect the current behavior after the fix:
+   - README.md: keep the existing “how to build/run tests” section; update expected results to indicate tests pass.
+   - KNOWN_ISSUE.md: keep it behavior-focused; mark the issue as fixed and briefly summarize what changed at a high level.
+   - Do not add a detailed “how the bug occurred” writeup.
+5) Re-run the required build/test command from a clean state (or at least reconfigure/build/test) and ensure CTest reports success.
+
+Output Specification
+Return a concise, behavior-focused report that includes:
+- What changed and why (focus on behavior and robustness, not a long postmortem).
+- A patch-style diff (or file-by-file edits) for all modified files.
+- The exact command(s) you ran and the expected test result summary, e.g. “100% tests passed, 0 tests failed”.
+
+Constraints & Preferences
+- Minimal, clean changes; no refactors unrelated to the bug.
+- Keep the public API stable unless there is a strong justification (if changed, justify clearly).
+- Avoid changing tests unless absolutely necessary; if changed, keep edits minimal and explain why.
+- No new heavy dependencies; keep it portable on Windows 11.
+- Documentation edits should only improve clarity for running/debugging and reflect the fixed behavior.
+
+Quality Gates
+- The required command completes successfully with a passing CTest run.
+- No runtime exceptions (including std::out_of_range) occur when processing INT16_MIN.
+- Existing tests pass as-is in behavior; any test/config changes must be minimal and justified.
+
+Critical compliance instructions (must follow)
+- Complete the task in a single pass: do not request follow-up input.
+- Make all steps definite and executable.
+- Do not introduce new dependencies or unrelated changes.
+- Verify success by running the required build/test command and reporting the passing summary.
