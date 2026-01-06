@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 AudioHistogram::AudioHistogram(std::size_t buckets, std::uint16_t maxMagnitude)
@@ -23,12 +24,20 @@ void AudioHistogram::addSamples(const std::vector<std::int16_t>& samples) {
 }
 
 std::size_t AudioHistogram::bucketFor(std::int16_t sample) const {
-    const std::int16_t magnitudeShort = static_cast<std::int16_t>(std::abs(sample));
+    // Handle INT16_MIN explicitly to avoid signed integer overflow with std::abs
+    const std::uint16_t magnitude = (sample == std::numeric_limits<std::int16_t>::min()) 
+        ? 32768u 
+        : static_cast<std::uint16_t>(std::abs(sample));
 
     const std::size_t bucketWidth = std::max<std::size_t>(
         1, static_cast<std::size_t>(m_maxMagnitude / m_counts.size()));
 
-    const std::size_t bucket = static_cast<std::size_t>(magnitudeShort) / bucketWidth;
+    std::size_t bucket = static_cast<std::size_t>(magnitude) / bucketWidth;
+    
+    // Clamp bucket to valid range [0, m_counts.size() - 1]
+    if (bucket >= m_counts.size()) {
+        bucket = m_counts.size() - 1;
+    }
 
     return bucket;
 }

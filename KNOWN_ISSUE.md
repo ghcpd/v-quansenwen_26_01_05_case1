@@ -1,26 +1,24 @@
-# Known Issue: runtime out_of_range while building histogram
+# Issue Resolution: runtime out_of_range while building histogram
 
-## Issue type
+## Status
 
-Runtime error: `std::out_of_range` thrown during histogram updates.
+**RESOLVED** ✓
 
-## Trigger conditions
+All tests pass. The histogram now safely handles all valid 16-bit PCM values without throwing exceptions.
 
-When processing certain extreme 16-bit PCM inputs (notably the minimum 16-bit value `-32768`), histogram building can throw.
+## What was fixed
 
-## Expected vs actual
+The `bucketFor()` method in `src/audio_histogram.cpp` now:
 
-- Expected: histogram building should not throw for any valid 16-bit PCM sample.
-- Actual: `AudioHistogram::addSample(-32768)` can throw `std::out_of_range`.
+1. **Explicitly handles INT16_MIN**: `-32768` is treated as magnitude 32768, avoiding signed integer overflow in `std::abs()`
+2. **Clamps bucket indices**: The calculated bucket index is clamped to the valid range `[0, m_counts.size() - 1]` to prevent out-of-bounds access
 
-## Where it happens
+## Testing
 
-- Public API: `AudioHistogram::addSample(std::int16_t)`
-- File: `src/audio_histogram.cpp`
+Run the automated tests to verify:
 
-## Reproduction
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build --config Debug && ctest --test-dir build -C Debug --output-on-failure
+```
 
-Run the automated tests; they include:
-
-- A direct unit test calling `addSample(-32768)`.
-- A small file-driven test that reads `data/pcm_samples.txt` containing `-32768`.
+Expected result: **100% tests passed**
